@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>だらだらっこのゲーム置き場</title>
+<meta name="description" content="だらだらっこが作ったブラウザゲームの一覧です。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sky: #8cc4e4;
+    --sky-deep: #4f97c2;
+    --ink: #2b2b2b;
+    --sub: #5f6b73;
+    --card: #ffffff;
+    --bg: #eef7fc;
+    --accent: #f2c96b;
+    --radius: 18px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Meiryo", sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    line-height: 1.7;
+  }
+  a { color: inherit; }
+
+  /* ヘッダー */
+  header {
+    background: var(--sky);
+    padding: 40px 20px 56px;
+    text-align: center;
+    border-bottom-left-radius: 50% 28px;
+    border-bottom-right-radius: 50% 28px;
+  }
+  header h1 {
+    margin: 0 0 4px;
+    font-size: clamp(1.5rem, 5vw, 2.2rem);
+    font-weight: 800;
+    letter-spacing: .04em;
+  }
+  header p { margin: 0; color: #1f4257; font-size: .95rem; }
+
+  /* 一覧 */
+  main {
+    max-width: 1080px;
+    margin: -24px auto 0;
+    padding: 0 16px 48px;
+  }
+  .count { margin: 0 4px 14px; color: var(--sub); font-size: .9rem; text-align: right; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+  }
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: 0 4px 14px rgba(40, 90, 120, .10);
+    display: flex;
+    flex-direction: column;
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .card:hover { transform: translateY(-3px); box-shadow: 0 8px 22px rgba(40, 90, 120, .16); }
+  .thumb {
+    display: block;
+    aspect-ratio: 16 / 9;
+    background: linear-gradient(135deg, var(--sky), #bfe0f1);
+    position: relative;
+  }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .thumb .noimg {
+    position: absolute; inset: 0;
+    display: grid; place-items: center;
+    font-size: 3rem;
+  }
+  .body { padding: 16px 18px 18px; display: flex; flex-direction: column; flex: 1; }
+  .body h2 { margin: 0 0 4px; font-size: 1.2rem; font-weight: 800; }
+  .body p { margin: 0 0 16px; color: var(--sub); font-size: .92rem; flex: 1; }
+  .play {
+    display: block;
+    text-align: center;
+    text-decoration: none;
+    font-weight: 800;
+    background: var(--sky-deep);
+    color: #fff;
+    padding: 12px;
+    border-radius: 999px;
+    font-size: 1rem;
+    transition: background .15s ease;
+  }
+  .play:hover, .play:focus-visible { background: #3b7fa9; }
+  .play:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+  /* フッター（X） */
+  footer {
+    text-align: center;
+    padding: 32px 16px 40px;
+    background: #fff;
+  }
+  footer p { margin: 0 0 12px; color: var(--sub); font-size: .9rem; }
+  .x-link {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: #000; color: #fff;
+    text-decoration: none; font-weight: 700;
+    padding: 10px 22px; border-radius: 999px;
+  }
+  .x-link svg { width: 18px; height: 18px; fill: currentColor; }
+  .x-link:hover { opacity: .85; }
+  small { display: block; margin-top: 20px; color: #9aa4aa; }
+
+  @media (max-width: 480px) {
+    header { padding: 28px 16px 48px; }
+    .grid { gap: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>だらだらっこのゲーム置き場</h1>
+  <p>ブラウザですぐ遊べるゲームを作っています</p>
+</header>
+
+<main>
+  <p class="count" id="count"></p>
+  <div class="grid" id="games"></div>
+</main>
+
+<footer>
+  <p>新作の告知や制作の様子はXで</p>
+  <a class="x-link" href="https://x.com/darakko02" target="_blank" rel="noopener">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+    @darakko02 をフォロー
+  </a>
+  <small>&copy; <span id="year"></span> だらだらっこ</small>
+</footer>
+
+<script>
+  // ===== ゲーム一覧 =====
+  // ゲームを追加するときは、この配列に { ... } を1つ足すだけ。
+  //   title : ゲーム名
+  //   desc  : ひとこと説明
+  //   thumb : サムネイル画像のパス（images フォルダに入れる。なければ "" でOK → emojiを表示）
+  //   emoji : サムネイルがないときの代わりの絵文字
+  //   url   : ゲームのURL
+  const games = [
+    {
+      title: "井の中の蛙",
+      desc: "蛙の鳴き声が聞こえるまでの時間で、井戸の深さを当てよう。耳で遊ぶ全3ラウンド。",
+      thumb: "images/inonakano-kawazu.png",
+      emoji: "🐸",
+      url: "https://darakko02.github.io/inonakano-kawazu/"
+    },
+    // {
+    //   title: "次のゲーム",
+    //   desc: "ひとこと説明",
+    //   thumb: "images/xxxx.png",
+    //   emoji: "🎮",
+    //   url: "https://darakko02.github.io/xxxx/"
+    // },
+  ];
+
+  // ===== 表示処理（ここは触らなくてOK） =====
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  const list = document.getElementById("games");
+  list.innerHTML = games.map((g) => `
+    <article class="card">
+      <a class="thumb" href="${esc(g.url)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+        ${g.thumb
+          ? `<img src="${esc(g.thumb)}" alt="" loading="lazy"
+               onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'noimg',textContent:'${esc(g.emoji || "🎮")}'}))">`
+          : `<span class="noimg">${esc(g.emoji || "🎮")}</span>`}
+      </a>
+      <div class="body">
+        <h2>${esc(g.title)}</h2>
+        <p>${esc(g.desc)}</p>
+        <a class="play" href="${esc(g.url)}" target="_blank" rel="noopener">遊ぶ ▶</a>
+      </div>
+    </article>
+  `).join("");
+
+  document.getElementById("count").textContent = `全 ${games.length} 作品`;
+  document.getElementById("year").textContent = new Date().getFullYear();
+</script>
+</body>
+</html>
