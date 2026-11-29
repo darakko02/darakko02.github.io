@@ -82,6 +82,7 @@
   .body { padding: 16px 18px 18px; display: flex; flex-direction: column; flex: 1; }
   .body h2 { margin: 0 0 4px; font-size: 1.2rem; font-weight: 800; }
   .body p { margin: 0 0 16px; color: var(--sub); font-size: .92rem; flex: 1; }
+  .body p .ph { white-space: nowrap; }
   .play {
     display: block;
     text-align: center;
@@ -143,30 +144,31 @@
 
 <script>
   // ===== ゲーム一覧 =====
-  // ゲームを追加するときは、この配列に { ... } を1つ足すだけ。
+  // ゲームを追加するときは、この配列のいちばん下に { ... } を1つ足すだけ。
+  // （下に足したものほど、一覧では左側・上側に表示されます）
   //   title : ゲーム名
-  //   desc  : ひとこと説明
+  //   desc  : ひとこと説明（改行してよい場所に | を入れる。| は画面には出ません）
   //   thumb : サムネイル画像のパス（images フォルダに入れる。なければ "" でOK → emojiを表示）
   //   emoji : サムネイルがないときの代わりの絵文字
   //   url   : ゲームのURL
   const games = [
     {
       title: "井の中の蛙",
-      desc: "蛙の鳴き声が聞こえるまでの時間で、井戸の深さを当てよう。耳で遊ぶ全3ラウンド。",
+      desc: "蛙の|鳴き声が|聞こえるまでの|時間で、|井戸の|深さを|当てよう。|耳で|遊ぶ|全3ラウンド。",
       thumb: "images/inonakano-kawazu.png",
       emoji: "🐸",
       url: "https://darakko02.github.io/inonakano-kawazu/"
     },
     {
       title: "凄まじく速い手刀",
-      desc: "枠が黄色く光った瞬間にフリック。240 km/h以上の手刀で、気づかれずに客を倒していこう。",
+      desc: "枠が|黄色く|光った|瞬間に|フリック。|240 km/h以上の|手刀で、|気づかれずに|客を|倒していこう。",
       thumb: "images/susamajiku-hayai-shutou.png",
       emoji: "🖐️",
       url: "https://darakko02.github.io/susamajiku-hayai-shutou/"
     },
     // {
     //   title: "次のゲーム",
-    //   desc: "ひとこと説明",
+    //   desc: "ひとこと|説明",
     //   thumb: "images/xxxx.png",
     //   emoji: "🎮",
     //   url: "https://darakko02.github.io/xxxx/"
@@ -178,7 +180,11 @@
     ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
   const list = document.getElementById("games");
-  list.innerHTML = games.map((g) => `
+  // 説明文は | の所でだけ改行する（| がなければ普通に改行）
+  const phrases = (s) => s.includes("|") ? s.split("|").map((t) => `<span class="ph">${esc(t)}</span>`).join("<wbr>") : esc(s);
+
+  // 新しいゲームほど前に並べる
+  list.innerHTML = [...games].reverse().map((g) => `
     <article class="card">
       <a class="thumb" href="${esc(g.url)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
         ${g.thumb
@@ -188,7 +194,7 @@
       </a>
       <div class="body">
         <h2>${esc(g.title)}</h2>
-        <p>${esc(g.desc)}</p>
+        <p>${phrases(g.desc)}</p>
         <a class="play" href="${esc(g.url)}" target="_blank" rel="noopener">遊ぶ ▶</a>
       </div>
     </article>
